@@ -192,7 +192,7 @@ details summary{cursor:pointer;color:var(--muted);margin-top:12px;font-size:13px
 <script>
 /* ---------- Storage & seed ---------- */
 const LS = 'cafe-pos.v16';
-const APP_VERSION = '2026-11-09.2';
+const APP_VERSION = '2026-11-20.1';
 const uid = () => Math.random().toString(36).slice(2, 10);
 const c = n => Math.round(n * 100); // to cents
 
@@ -207,7 +207,7 @@ function seed() {
     categories: cats,
     items: [
       ...['Roasted Tahini Chocolate Chip', 'Triple Chocolate Fudge', 'Milk Chocolate Chip Crunch',
-          'Pistachio White Chocolate Raspberry', 'Dark Chocolate Walnut Oat', 'Miso Salted Caramel', 'Monthly Special']
+          'Pistachio White Chocolate Raspberry', 'Dark Chocolate Walnut Oat', 'Miso Salted Caramel', 'Strawberry Cheesecake', 'Monthly Special']
         .map(name => ({ id: uid(), name, price: c(7.50), catId: cats[0].id, milk: false })),
       { id: uid(), name: 'Combo Box of 6', price: c(45), catId: cats[0].id, milk: false, combo: 6 },
       // Hot Coffee
@@ -296,6 +296,15 @@ function migrate() {
     const item = { id: uid(), name: 'Pumpkin Spice Latte', price: c(9.50), catId: k.id, milk: true };
     const after = S.items.findIndex(i => i.catId === k.id && i.name === 'Latte');
     if (after >= 0) S.items.splice(after + 1, 0, item); else S.items.push(item);
+  });
+  // New cookie flavour: shows as a button, in the combo box picker and in the end-of-day count
+  once('strawberry-cheesecake', () => {
+    const k = S.categories.find(x => x.name === 'Cookies');
+    if (!k || S.items.some(i => i.catId === k.id && i.name === 'Strawberry Cheesecake')) return;
+    const item = { id: uid(), name: 'Strawberry Cheesecake', price: c(7.50), catId: k.id, milk: false };
+    let at = S.items.findIndex(i => i.catId === k.id && i.name === 'Monthly Special');
+    if (at < 0) at = S.items.findIndex(i => i.catId === k.id && i.combo);
+    if (at >= 0) S.items.splice(at, 0, item); else S.items.push(item);
   });
   save();
 }
