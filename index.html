@@ -192,7 +192,7 @@ details summary{cursor:pointer;color:var(--muted);margin-top:12px;font-size:13px
 <script>
 /* ---------- Storage & seed ---------- */
 const LS = 'cafe-pos.v16';
-const APP_VERSION = '2026-11-20.1';
+const APP_VERSION = '2026-12-01.1';
 const uid = () => Math.random().toString(36).slice(2, 10);
 const c = n => Math.round(n * 100); // to cents
 
@@ -240,6 +240,7 @@ function seed() {
     milks: [
       { id: uid(), name: 'Regular Milk', price: 0 }, { id: uid(), name: 'Oat Milk', price: 0 },
       { id: uid(), name: 'Lactose Free Milk', price: 0 }, { id: uid(), name: 'Sproud Milk', price: 0 },
+      { id: uid(), name: 'Almond Milk', price: 0 }, { id: uid(), name: 'Coconut Milk', price: 0 },
     ],
     discounts: defaultDiscounts(cats),
     sales: [],
@@ -298,6 +299,10 @@ function migrate() {
     if (after >= 0) S.items.splice(after + 1, 0, item); else S.items.push(item);
   });
   // New cookie flavour: shows as a button, in the combo box picker and in the end-of-day count
+  // Extra milk choices for every drink that has the milk picker
+  once('almond-coconut-milk', () => {
+    ['Almond Milk', 'Coconut Milk'].forEach(name => { if (!S.milks.some(m => m.name === name)) S.milks.push({ id: uid(), name, price: 0 }); });
+  });
   once('strawberry-cheesecake', () => {
     const k = S.categories.find(x => x.name === 'Cookies');
     if (!k || S.items.some(i => i.catId === k.id && i.name === 'Strawberry Cheesecake')) return;
